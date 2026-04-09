@@ -1,0 +1,73 @@
+﻿services:
+  frontend:
+    build:
+      context: ../frontend/pjt
+    container_name: frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    restart: always
+
+  backend:
+    build:
+      context: ../backend/dapdap
+    container_name: backend
+    ports:
+      - "127.0.0.1:8082:8080"
+    depends_on:
+      - db
+    env_file:
+      - ./.env.dev
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+      DB_URL: ${DB_URL}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET}
+      AI_BASE_URL: ${AI_BASE_URL}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+
+  ai:
+    build:
+      context: ../ai-server
+    container_name: ai
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - ./.env.ai
+    restart: always
+
+  peerjs:
+    image: peerjs/peerjs-server
+    container_name: dadab-peer
+    restart: always
+    ports:
+      - "127.0.0.1:9000:9000"
+    command:
+      - "--port"
+      - "9000"
+      - "--path"
+      - "/dadab-peer"
+
+  db:
+    image: mysql:8.0
+    container_name: db
+    restart: always
+    env_file:
+      - ./.env.dev
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Seoul
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:8003:3306"
+
+volumes:
+  db_data:

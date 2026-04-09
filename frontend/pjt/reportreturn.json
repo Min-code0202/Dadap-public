@@ -1,0 +1,13 @@
+﻿{
+  "message": "Sanitized sample response for public repository",
+  "data": {
+    "interviewId": 0,
+    "turns": [
+      {
+        "turn": 1,
+        "audioUrl": "https://example.com/presigned/audio-turn-1.webm",
+        "videoUrl": "https://example.com/presigned/video-turn-1.webm"
+      }
+    ]
+  }
+}
